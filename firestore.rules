@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function userDocExists() {
+      return isSignedIn() && exists(userDocPath());
+    }
+
+    function userData() {
+      return get(userDocPath()).data;
+    }
+
+    function normalizedRole() {
+      return userDocExists()
+          ? (
+              userData().role == null
+                  ? ''
+                  : (
+                      userData().role == 'UserRole.admin'
+                          ? 'admin'
+                          : (
+                              userData().role == 'UserRole.user'
+                                  ? 'user'
+                                  : userData().role
+                            )
+                    )
+            )
+          : '';
+    }
+
+    function hasRole(role) {
+      return userDocExists() && normalizedRole() == role;
+    }
+
+    function stockAdjustmentAllowed() {
+      return isSignedIn() &&
+          request.resource.data.diff(resource.data).changedKeys()
+              .hasOnly(['stockQuantity', 'isAvailable', 'updatedAt']) &&
+          request.resource.data.stockQuantity is int &&
+          request.resource.data.stockQuantity <= resource.data.stockQuantity &&
+          request.resource.data.stockQuantity >= 0 &&
+          request.resource.data.isAvailable is bool;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      // Allow users to read and write their own document
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      // Allow users to create their own document during sign-up (even if it doesn't exist yet)
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      // Allow admin users to read all user documents
+      allow read: if hasRole('admin');
+      
+      // Cart subcollection - users can only access their own cart
+      match /cart/{cartItemId} {
+        allow read, write, create, delete: if isSignedIn() && request.auth.uid == userId;
+      }
+      
+      // Orders subcollection - users can only access their own orders
+      match /orders/{orderId} {
+        allow read, write, create: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+    
+    // Categories collection
+    match /categories/{categoryId} {
+      // Allow read for all authenticated users
+      allow read: if isSignedIn();
+      // Allow write only for admin users
+      allow write: if hasRole('admin');
+    }
+    
+    // Products collection
+    match /products/{productId} {
+      allow read: if isSignedIn() && (!userDocExists() || hasRole('admin') || hasRole('user'));
+      allow create, delete: if hasRole('admin');
+      allow update: if hasRole('admin') || stockAdjustmentAllowed();
+    }
+  }
+}

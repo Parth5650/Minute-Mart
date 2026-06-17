@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "minute-mart-a5a74",
+          "appId": "1:280126029941:android:03bde2d3710b0c5e6bb83c",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "minute-mart-a5a74",
+          "configurations": {
+            "android": "1:280126029941:android:03bde2d3710b0c5e6bb83c"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "280126029941",
+    "project_id": "minute-mart-a5a74",
+    "storage_bucket": "minute-mart-a5a74.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:280126029941:android:03bde2d3710b0c5e6bb83c",
+        "android_client_info": {
+          "package_name": "com.example.my_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPv3irw5bWErOKzwoV3pRCFa02xhT6eCg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
